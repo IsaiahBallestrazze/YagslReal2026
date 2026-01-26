@@ -7,7 +7,13 @@ package frc.robot;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.subsystems.SwerveSubsystem;
 import swervelib.SwerveInputStream;
+
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.commands.PathPlannerAuto;
+
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -17,6 +23,8 @@ public class RobotContainer {
   // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
 private final SwerveSubsystem drivebase = new SwerveSubsystem();
   private final CommandXboxController driverController = new CommandXboxController(OperatorConstants.kDriverControllerPort);
+
+  private final SendableChooser<Command> autoChooser = AutoBuilder.buildAutoChooser();
 
   public RobotContainer() {
     configureBindings();
@@ -39,15 +47,24 @@ Command driveFieldOrientedAngularVelocity = drivebase.driveFieldOriented(driveAn
 
 
 private void configureBindings() {
+  
     drivebase.setDefaultCommand(driveFieldOrientedAngularVelocity);
+
+    driverController.a().onTrue(new InstantCommand (drivebase::zeroGyro, drivebase));
+
     // new Trigger(m_exampleSubsystem::exampleCondition).onTrue(new ExampleCommand(m_exampleSubsystem));
     // m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
   }
 
 
-
-  // public Command getAutonomousCommand() {
-  //   // An example command will be run in autonomous
-  //   return Autos.exampleAuto(m_exampleSubsystem);
+  // public Command getAutonomousCommand(String pathName) {
+  //   // Create a path following command using AutoBuilder. This will also trigger event markers. //
+  //   return drivebase.getAutonomousCommandSub("New Auto");
   // }
+
+    public Command getAutonomousCommand() {
+    return autoChooser.getSelected();
+  }
+
 }
+

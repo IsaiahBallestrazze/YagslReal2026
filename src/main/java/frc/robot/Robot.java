@@ -55,7 +55,13 @@ public class Robot extends TimedRobot {
   @Override
   public void autonomousInit() {
 
-    m_autonomousCommand = m_robotContainer.getAutonomousCommand();
+  Command auto = m_robotContainer.getAutonomousCommand();
+
+  System.out.println("AUTO COMMAND = " + auto);
+
+  if (auto != null) {
+    auto.schedule();
+  }
     }
   
 

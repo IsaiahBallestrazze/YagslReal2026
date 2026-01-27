@@ -12,6 +12,7 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -26,8 +27,16 @@ private final SwerveSubsystem drivebase = new SwerveSubsystem();
 
   private final SendableChooser<Command> autoChooser = AutoBuilder.buildAutoChooser();
 
+
   public RobotContainer() {
     configureBindings();
+
+            // Put the chooser on Shuffleboard
+        SmartDashboard.putData("Auto Mode", autoChooser);
+
+        // Set a default auto so it runs even if you don't pick one
+        autoChooser.setDefaultOption("MyAuto", new PathPlannerAuto("MyAuto"));
+        
   }
 SwerveInputStream driveAngularVelocity = SwerveInputStream.of(drivebase.getSwerveDrive(), //gives inputs to swerve from left joystick for translating
                                                                 () -> driverController.getLeftY() * -1,

@@ -5,7 +5,9 @@
 package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
+import frc.robot.commands.PrintLimelight;
 import frc.robot.subsystems.SwerveSubsystem;
+import frc.robot.subsystems.VisionSubsystem;
 import swervelib.SwerveInputStream;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -17,13 +19,18 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.commands.PrintLimelight;
 
 
 public class RobotContainer {
 
   // private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
 private final SwerveSubsystem drivebase = new SwerveSubsystem();
+private final VisionSubsystem vision = new VisionSubsystem();
+
   private final CommandXboxController driverController = new CommandXboxController(OperatorConstants.kDriverControllerPort);
+
+  private final PrintLimelight printLimeLight = new PrintLimelight(vision);
 
   private final SendableChooser<Command> autoChooser = AutoBuilder.buildAutoChooser();
 
@@ -43,7 +50,7 @@ SwerveInputStream driveAngularVelocity = SwerveInputStream.of(drivebase.getSwerv
                                                                 () -> driverController.getLeftX() * -1)
                                                             .withControllerRotationAxis(driverController::getRightX)
                                                             .deadband(OperatorConstants.DEADBAND)
-                                                            .scaleTranslation(1.5) //SPEED CHANGE
+                                                            .scaleTranslation(3) //SPEED CHANGE
                                                             .allianceRelativeControl(true);
 
   SwerveInputStream driveDirectAngle = driveAngularVelocity.copy().withControllerHeadingAxis(driverController::getRightX, //gives inputs from the right joystick for turning
@@ -60,9 +67,8 @@ private void configureBindings() {
     drivebase.setDefaultCommand(driveFieldOrientedAngularVelocity);
 
     driverController.a().onTrue(new InstantCommand (drivebase::zeroGyro, drivebase));
+    driverController.b().onTrue(new PrintLimelight(vision));
 
-    // new Trigger(m_exampleSubsystem::exampleCondition).onTrue(new ExampleCommand(m_exampleSubsystem));
-    // m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
   }
 
 
